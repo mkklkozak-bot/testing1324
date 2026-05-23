@@ -1,0 +1,45 @@
+name: Web Package
+
+on:
+  push:
+    branches:
+      - '*'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+
+      - name: Extract branch name
+        shell: bash
+        run: echo "##[set-output name=branch;]$(echo ${GITHUB_REF#refs/heads/})"
+        id: extract_branch
+
+      - name: Create archive
+        run: |
+          mkdir -p smartdust/deploy
+          cp deploy/redeploy_web.sh smartdust/deploy
+
+          mkdir -p smartdust/deploy/res/scripts
+          cp deploy/res/scripts/deploy_smartdust.sh smartdust/deploy/res/scripts
+          cp deploy/res/scripts/docker_containers_monitor.sh smartdust/deploy/res/scripts
+          cp deploy/res/scripts/nginx_config_monitor.sh smartdust/deploy/res/scripts
+          cp deploy/res/scripts/rethink_admin_password.main.kts smartdust/deploy/res/scripts
+
+          mkdir -p smartdust/deploy/res/services
+          cp deploy/res/services/smartdust-healthcheck.service.template smartdust/deploy/res/services
+          cp deploy/res/services/smartdust-nginx.service.template smartdust/deploy/res/services
+
+          cp -r deploy/res/config smartdust/deploy/res
+          cp -r deploy/res/certs smartdust/deploy/res
+          cp -r deploy/res/nginx smartdust/deploy/res
+
+          zip -r smartdust-${{ steps.extract_branch.outputs.branch }} smartdust
+
+      - name: Upload to Nexus
+        env:
+          AUTH: ${{ secrets.WEB_CREDENTIALS }}
+          BRANCH: ${{ steps.extract_branch.outputs.branch }}
+        run: |
+          curl $AUTH -T smartdust-$BRANCH.zip "https://repository.smartdust.me/repository/deploy/smartdust-$BRANCH.zip"
