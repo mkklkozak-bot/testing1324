@@ -1,0 +1,114 @@
+name: Provider Nexe Package
+
+on:
+  push:
+    branches:
+      - '*'
+
+jobs:
+  build:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v2
+
+      - name: Extract build information (branch/commit/build timestamp)
+        shell: bash
+        run: |
+          echo "BRANCH=$(echo ${GITHUB_REF#refs/heads/})" >> $GITHUB_ENV
+          echo "COMMIT=$(git rev-parse --short "$GITHUB_SHA")" >> $GITHUB_ENV
+          echo "BUILD_TIMESTAMP=$(echo $(date +'%Y-%m-%d %H:%M:%S'))" >> $GITHUB_ENV
+
+      - name: Build environment information
+        run: |
+          node -v
+          npm -v
+
+      - name: Create build information
+        env:
+          BRANCH: ${{ env.BRANCH }}
+          COMMIT: ${{ env.COMMIT }}
+          BUILD_TIMESTAMP: ${{ env.BUILD_TIMESTAMP }}
+        run: |
+          sed -e "s/__BRANCH__/$BRANCH/" \
+              -e "s/__COMMIT__/$COMMIT/" \
+              -e "s/__BUILD_TIMESTAMP__/$BUILD_TIMESTAMP/" \
+              deploy/res/buildinfo.json > buildinfo.json
+          cat buildinfo.json
+
+# The commented out steps are needed in a clean environment - they are disabled now since we are using a self-hosted runner.
+
+#      - name: Apt update
+#        run: sudo apt update
+#
+#      - name: Install apt dependencies
+#        run: sudo apt install net-tools build-essential libzmq3-dev graphicsmagick cmake python
+
+#      - name: Setup node
+#        uses: actions/setup-node@v2
+#        with:
+#          node-version: '14.15.3'
+
+      - name: Install npm dependencies
+        run: npm install
+
+#      - name: Install nexe
+#        run: npm install -g nexe
+
+      - name: Build provider package
+        run: nexe -i bin/stf -o stf -t linux-x64-14.15.3 -r "node_modules/**/*" -r "lib/**/*" -r "vendor/**/*" -r buildinfo.json
+
+      - name: Create archive
+        env:
+          BRANCH: ${{ env.BRANCH }}
+        run: |
+          mkdir smartdust-provider
+          cp stf smartdust-provider
+          cp deploy/register_provider.sh smartdust-provider
+          cp forbidden-activities smartdust-provider
+
+          mkdir -p smartdust-provider/spy/framedump
+          mkdir -p smartdust-provider/spy/clipboard
+          mkdir -p smartdust-provider/spy/keyboard
+          mkdir -p smartdust-provider/spy/browser
+          mkdir -p smartdust-provider/spy/shell
+          mkdir -p smartdust-provider/spy/adb_connection
+          mkdir -p smartdust-provider/spy/apk_upload
+          mkdir -p smartdust-provider/spy/activities
+
+          mkdir -p smartdust-provider/res/services
+          cp deploy/res/services/adbd.service.template smartdust-provider/res/services
+          cp deploy/res/services/smartdust-provider.service.template smartdust-provider/res/services
+          cp deploy/res/services/smartdust-puller.service.template smartdust-provider/res/services
+          cp deploy/res/services/pymobiledevice3.service.template smartdust-provider/res/services
+
+          mkdir -p smartdust-provider/res/scripts
+          cp deploy/res/scripts/smartdust-provider-puller.sh smartdust-provider/res/scripts
+
+          mkdir -p smartdust-provider/node_modules/zeromq
+          cp -r node_modules/zeromq/prebuilds smartdust-provider/node_modules/zeromq
+
+          mkdir -p smartdust-provider/node_modules/@serialport/bindings-cpp
+          cp -r node_modules/@serialport/bindings-cpp/prebuilds smartdust-provider/node_modules/@serialport/bindings-cpp
+
+          mkdir -p smartdust-provider/node_modules/7zip-bin
+          cp -r node_modules/7zip-bin/linux smartdust-provider/node_modules/7zip-bin
+          cp -r node_modules/7zip-bin/mac smartdust-provider/node_modules/7zip-bin
+
+          mkdir -p smartdust-provider/build/Release
+          cp -r node_modules/@julusian/jpeg-turbo/build/Release/jpegturbo.node smartdust-provider/build/Release
+          cp -r node_modules/naudiodon/build/Release/naudiodon.node smartdust-provider/build/Release
+          cp -r node_modules/segfault-handler/build/Release/segfault-handler.node smartdust-provider/build/Release
+
+          mkdir -p smartdust-provider/tools
+          cp -r tools/linux smartdust-provider/tools
+          cp -r tools/mac smartdust-provider/tools
+
+          zip -r smartdust-provider-$BRANCH smartdust-provider
+
+      - name: Upload to Nexus
+        env:
+          AUTH: ${{ secrets.PROVIDER_CREDENTIALS }}
+          BRANCH: ${{ env.BRANCH }}
+        run: |
+          curl $AUTH -T smartdust-provider-$BRANCH.zip "https://repository.smartdust.me/repository/provider/smartdust-provider-$BRANCH.zip"
+          curl $AUTH -T buildinfo.json "https://repository.smartdust.me/repository/provider/smartdust-provider-$BRANCH.json"
