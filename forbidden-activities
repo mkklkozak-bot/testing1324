@@ -1,0 +1,77 @@
+### DIALERS
+# com.android.contacts/.DialtactsActivityAlias
+# com.android.contacts/.activities.DialtactsActivity
+# com.android.contacts/.activities.PeopleActivity
+# com.android.dialer/com.android.contacts.activities.DialtactsActivity
+# com.google.android.dialer/.extensions.GoogleDialtactsActivity
+# com.htc.contacts/.DialerTabActivity
+# com.samsung.android.contacts/com.android.dialer.DialtactsActivity
+# com.samsung.android.dialer/.DialtactsActivity
+# com.tct.dialer/com.android.dialer.app.DialtactsActivity
+### CLOCK ALARMS
+# com.android.deskclock/.AlarmsMainActivity
+# com.android.deskclock/.DeskClock
+# com.android.deskclock/.DeskClockTabActivity
+# com.coloros.alarmclock/.AlarmClock
+# com.google.android.deskclock/com.android.deskclock.DeskClock
+# com.htc.android.worldclock/.WorldClockTabControl
+# com.lge.clock/.AlarmClockActivity
+# com.oneplus.deskclock/.DeskClock
+# com.sec.android.app.clockpackage/.ClockPackage
+### LOCKSCREEN
+com.android.settings/.password.ChooseLockPassword
+com.android.settings/.Settings$BiometricLockSettingsActivity
+com.android.settings/.Settings$ScreenLockSettingsActivity
+com.android.settings/.SubSettings BiometricsAndSecuritySettings LockScreenSettings LockSettings LockscreenMenuSettings ChooseLockGenericFragment
+com.android.settings/com.oppo.settings.fingerprint.ScreenLockSettings
+### DEVELOPER MODE
+com.android.settings/.Settings$DevelopmentSettingsActivity
+com.android.settings/.Settings$DevelopmentSettingsDashboardActivity
+com.android.settings/.SubSettings DevelopmentSettings DevelopmentSettingsDashboardFragment
+com.android.settings/.SetFullBackupPassword
+### FACTORY RESET
+com.android.settings/.Settings$HtcMasterClearActivity
+com.android.settings/.Settings$ResetDashboardFragmentActivity
+com.android.settings/.SubSettings MasterClear ResetDashboardFragment PrivacySettings
+### ACCOUNTS
+# com.android.settings/.Settings$UserAndAccountDashboardActivity
+# com.android.settings/.SubSettings AccountSettings AccountsGroupSettingsActivity CloudAccountSettings
+# com.android.settings/.accounts.MiuiChooseAccountActivity
+# com.google.android.gms/.accountsettings.mg.ui.main.MainActivity
+# com.osp.app.signin/.AccountView PermissionFragment
+# com.android.settings/.Settings$AccountSettingsActivity
+### SECURITY SETTINGS
+com.android.settings/.SubSettings SecuritySettings
+### ???
+# com.google.android.gms/.auth.uiflows.minutemaid.MinuteMaidActivity
+# com.google.android.googlequicksearchbox/com.google.android.apps.gsa.velour.dynamichosts.TransparentVelvetDynamicHostActivity
+### KIDS MODE
+# com.google.android.gms/.kids.settings.KidsSettingsActivity
+# com.huawei.kidsmode/.activity.PrivacyActivity
+# com.huawei.parentcontrol/.ui.activity.SelectUserActivity
+# Instagram
+com.instagram.android
+# Facebook
+com.facebook.katana
+# Messenger
+com.facebook.orca
+# Telegram
+org.telegram.messenger.web
+# Twitter
+com.twitter.android
+# Snapchat
+com.snapchat.android
+# TikTok
+com.ss.android.ugc.trill
+# Screencasts
+com.android.systemui/.media.MediaProjectionPermissionActivity
+com.android.managedprovisioning/.preprovisioning.PreProvisioningActivity
+# Anydesk AirDroid TeamViewer etc
+com.anydesk.anydeskandroid
+com.sand.aircast
+com.sand.airsos
+com.teamviewer.quicksupport.market
+de.im.RemoDroid
+# Island KNOX etc
+com.oasisfeng.island
+com.samsung.klmsagent
